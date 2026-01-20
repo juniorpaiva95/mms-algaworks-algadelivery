@@ -34,11 +34,24 @@ resilience4j:
       default:
         maxAttempts: 2
         waitDuration: 20ms
-      instances:
-        Retry_CourierAPIClient_payoutCalculation:
-          baseConfig: default
-          maxAttemps: 3
-          retryExceptions:
-            - org.springframework.web.client.ResourceAccessException
-          ignoreExceptions:
-            - org.springframework.web.client.HttpServerErrorException
+    instances:
+      Retry_CourierAPI_calculatePayout:
+        baseConfig: default
+        maxAttempts: 3
+        retryExceptions:
+          - org.springframework.web.client.ResourceAccessException
+        ignoreExceptions:
+          - org.springframework.web.client.HttpServerErrorException
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowType: COUNT_BASED #TIME_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 10000
+    instances:
+      CircuiteBreaker_APIClient_payoutCalculation:
+        baseConfig: default
+        waitDurationInOpenState: 5000
